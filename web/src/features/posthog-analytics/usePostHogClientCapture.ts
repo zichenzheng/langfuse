@@ -10,6 +10,7 @@ import type { AiGatewayEventMap } from "@/src/features/ai-gateway/types/aiGatewa
 import type { TopicsEventMap } from "@/src/features/topics/topicsAnalytics";
 import type { MembersEventMap } from "@/src/features/rbac/types/memberInviteAnalytics";
 import type { OpenInAgentEventMap } from "@/src/features/open-in-agent/openInAgentAnalytics";
+import type { PlanLockEventMap } from "@/src/features/plan-locks/planLockAnalytics";
 import type {
   ToastInteractionEventProperties,
   ToastShownEventProperties,
@@ -424,6 +425,9 @@ const events = {
   user_settings: ["theme_changed", "feature_preview_toggled"],
   // Member invite funnel; submits are the two *_settings:send_membership_invitation.
   members: ["invite_dialog_open", "invite_upgrade_click"],
+  // Plan locks: what a lock showed and what was clicked. Props are typed in
+  // PlanLockEventMap: lock and plan ids only.
+  plan_lock: ["shown", "action_clicked"],
   // Make Public on a trace or session: the confirmation's funnel, and reuse of the link.
   public_share: [
     "dialog_open",
@@ -647,6 +651,7 @@ type TypedEventMap = AnnotationEventMap &
   TopicsEventMap &
   MembersEventMap &
   OpenInAgentEventMap &
+  PlanLockEventMap &
   ToastEventMap;
 
 type EventProperties = TypedEventMap & {
