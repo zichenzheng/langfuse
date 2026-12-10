@@ -73,8 +73,8 @@ export const ExplainsPlanRestriction = meta.story({
     const configure = canvas.getByRole("button", { name: "Configure" });
 
     await expect(configure).toBeDisabled();
-    // Disabled buttons ignore pointer events; the hover card listens on its wrapper.
-    await userEvent.hover(configure.parentElement ?? configure);
+    // Disabled buttons ignore pointer events; the popover listens on its trigger.
+    await userEvent.hover(configure.closest("[tabindex]") ?? configure);
     await waitFor(() =>
       expect(
         body.getByText("This feature is not available in your current plan."),
