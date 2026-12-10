@@ -10,7 +10,7 @@ import {
 } from "@/src/features/navigation/utils/tracing-tabs";
 import { useQueryProject } from "@/src/features/projects/hooks";
 import { tracingPageView } from "@/src/features/traces/fns/tracingPageView";
-import { FirstTraceBadge } from "@/src/features/onboarding/tracingSetup/components/FirstTraceBadge/FirstTraceBadge";
+import { FirstTraceHeader } from "@/src/features/onboarding/tracingSetup/components/FirstTraceHeader/FirstTraceHeader";
 import { useFirstTraceReceived } from "@/src/features/onboarding/tracingSetup/hooks/useFirstTraceReceived";
 
 export default function EventsPage() {
@@ -47,7 +47,9 @@ export default function EventsPage() {
       headerProps={{
         title: "Tracing - Events Table (New)",
         divider: false,
-        titleBadges: isFirstTraceReceived ? <FirstTraceBadge /> : undefined,
+        titleBadges: isFirstTraceReceived ? (
+          <FirstTraceHeader projectId={projectId} />
+        ) : undefined,
         help: {
           description:
             "An observation captures a single function call in an application. This view uses the new ClickHouse events table.",

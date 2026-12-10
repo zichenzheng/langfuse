@@ -41,5 +41,10 @@ export type TracingSetupEventMap = {
     setupPath: SetupPath | null;
     hasCopiedPrompt: boolean;
     hasOpenedInTool: boolean;
+    /** The table offers "Connect a model" with the received badge. */
+    hasNextStep: boolean;
   };
+  /** setupPath is null when the trace arrived before a path was picked. */
+  "onboarding:tracing_next_step_clicked": { setupPath: SetupPath | null };
+  "onboarding:tracing_next_step_dismissed": { setupPath: SetupPath | null };
 };

@@ -11,7 +11,7 @@ import { useReadPath } from "@/src/features/events/hooks/useReadPath";
 import ObservationsEventsTable from "@/src/features/events/components/EventsTable";
 import { useQueryProject } from "@/src/features/projects/hooks";
 import { tracingPageView } from "@/src/features/traces/fns/tracingPageView";
-import { FirstTraceBadge } from "@/src/features/onboarding/tracingSetup/components/FirstTraceBadge/FirstTraceBadge";
+import { FirstTraceHeader } from "@/src/features/onboarding/tracingSetup/components/FirstTraceHeader/FirstTraceHeader";
 import { useFirstTraceReceived } from "@/src/features/onboarding/tracingSetup/hooks/useFirstTraceReceived";
 import { V4MigrationDelayBadge } from "@/src/features/v4-migration/V4MigrationDelayBadge";
 
@@ -56,7 +56,9 @@ export default function ObservationsPage() {
           view === "table" ? (
             <>
               <V4MigrationDelayBadge page="observations" />
-              {isFirstTraceReceived && <FirstTraceBadge />}
+              {isFirstTraceReceived && (
+                <FirstTraceHeader projectId={projectId} />
+              )}
             </>
           ) : undefined,
         help: {

@@ -3,6 +3,7 @@ import { useShallow } from "zustand/react/shallow";
 
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
 import { selectVisit, useSetupVisitStore } from "../store/setupVisitStore";
+import { useIsNextStepAllowed } from "./useIsNextStepAllowed";
 import type { TracingSetupState } from "../types";
 
 /** How far the setup got, for the "first trace seen" event the table sends after the setup is gone. */
@@ -21,6 +22,7 @@ export function useFirstTraceReceived(
   isTableShown: boolean,
 ): boolean {
   const capture = usePostHogClientCapture();
+  const hasNextStep = useIsNextStepAllowed(projectId);
   const visit = useSetupVisitStore(useShallow(selectVisit(projectId)));
   const markReported = useSetupVisitStore(
     (store) => store.actions.markFirstTraceReported,
@@ -34,11 +36,15 @@ export function useFirstTraceReceived(
     ).isFirstTraceReported;
     if (!isReceived || isReported) return;
     markReported(projectId);
-    capture("onboarding:tracing_first_trace_seen", reachOf(visit.setup));
+    capture("onboarding:tracing_first_trace_seen", {
+      ...reachOf(visit.setup),
+      hasNextStep,
+    });
   }, [
     isReceived,
     visit.isFirstTraceReported,
     visit.setup,
+    hasNextStep,
     markReported,
     projectId,
     capture,
