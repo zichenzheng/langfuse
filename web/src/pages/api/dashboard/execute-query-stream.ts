@@ -11,6 +11,7 @@ import {
 } from "@langfuse/shared/src/server";
 
 import { getServerAuthSession } from "@/src/server/auth";
+import { clampQueryToDataAccess } from "@/src/features/dashboard/server/clampQueryToDataAccess";
 import {
   prepareExecuteQuery,
   toClickhouseQueryOpts,
@@ -136,7 +137,7 @@ export default async function handler(
     const prepared = await prepareExecuteQuery({
       projectId,
       agentScope,
-      query,
+      query: clampQueryToDataAccess(query, sessionProject.organization.plan),
       version,
       enableSingleLevelOptimization: version === "v2",
     });
