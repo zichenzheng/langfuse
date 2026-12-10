@@ -9,6 +9,7 @@ import {
   useHasEntitlement,
   usePlan,
 } from "@/src/features/entitlements/hooks";
+import { useLock } from "@/src/features/plan-locks/hooks";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
 import { CreateProjectMemberDialog } from "@/src/features/rbac/components/CreateProjectMemberDialog";
 import { getSeatState } from "@/src/features/rbac/fns/getSeatState";
@@ -19,6 +20,7 @@ import { showSuccessToast } from "@/src/features/notifications/showSuccessToast"
 import { default as useIsFeatureEnabled } from "@/src/features/feature-flags/hooks/useIsFeatureEnabled";
 import { useOrganization } from "@/src/features/organizations/hooks";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
+import { usePlanLockTracking } from "@/src/features/plan-locks/usePlanLockTracking";
 import { api } from "@/src/utils/api";
 
 const unlimitedMembersPlan = [...stripeProducts]
@@ -69,11 +71,22 @@ export function ConnectedCreateProjectMemberDialog({
   });
   const canManageProjectOwnership = canManageOrgOwnership;
   const hasProjectRoleEntitlement = useHasEntitlement("rbac-project-roles");
+  const projectRoleLock = useLock("project-roles", { hasAccess: true });
   const isAiGatewayEnabled = useIsFeatureEnabled("aiGateway", {
     organizationId: orgId,
   });
   const hasOnlySingleProjectAccess =
     !hasOrgAccess && hasProjectAccess && hasProjectRoleEntitlement;
+  const trackProjectRoleLock = usePlanLockTracking({
+    lockId: "project-roles",
+    surface: "invite",
+    // Counted only where the dialog shows the lock.
+    state:
+      project !== undefined && !hasOnlySingleProjectAccess
+        ? projectRoleLock.state
+        : { kind: "open" },
+    plan: projectRoleLock.plan,
+  });
   const canManageBilling = useHasOrganizationAccess({
     organizationId: orgId,
     scope: "langfuseCloudBilling:CRUD",
@@ -117,6 +130,15 @@ export function ConnectedCreateProjectMemberDialog({
       isPending={createProjectMemberMutation.isPending}
       hasOnlySingleProjectAccess={hasOnlySingleProjectAccess}
       hasProjectRoleEntitlement={hasProjectRoleEntitlement}
+      projectRoleLock={
+        projectRoleLock.state.kind === "plan"
+          ? {
+              id: "project-roles",
+              ...projectRoleLock,
+              onAction: trackProjectRoleLock,
+            }
+          : null
+      }
       canManageOrgOwnership={canManageOrgOwnership}
       canManageProjectOwnership={canManageProjectOwnership}
       isAiGatewayEnabled={isAiGatewayEnabled}

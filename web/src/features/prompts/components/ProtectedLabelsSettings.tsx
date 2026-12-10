@@ -68,7 +68,7 @@ export default function ProtectedLabelsSettings({
     api.prompts.getProtectedLabels.useQuery(
       { projectId },
       {
-        enabled: Boolean(projectId),
+        enabled: Boolean(projectId) && hasEntitlement,
       },
     );
 

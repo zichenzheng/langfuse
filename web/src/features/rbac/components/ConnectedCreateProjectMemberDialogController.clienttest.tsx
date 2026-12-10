@@ -59,6 +59,13 @@ vi.mock("@/src/features/entitlements/hooks", () => ({
   useEntitlementLimit: () => false,
   usePlan: () => "cloud:hobby",
 }));
+vi.mock("@/src/features/plan-locks/hooks", () => ({
+  useLock: () => ({
+    state: { kind: "open" },
+    plan: "oss",
+    organizationId: undefined,
+  }),
+}));
 
 vi.mock("@/src/features/feature-flags/hooks/useIsFeatureEnabled", () => ({
   default: () => false,
